@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ДомКвест — RPG бытовых дел</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #f8fafc; padding-bottom: 85px; user-select: none; }
+    .glass { background: rgba(30, 41, 59, 0.92); border: 1px solid rgba(255, 255, 255, 0.1); }
+    header { position: sticky; top: 0; z-index: 30; padding: 14px 16px; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+    .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .profile-box { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 42px; height: 42px; border-radius: 50%; border: 2px solid #6366f1; background: #1e293b; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .name-row { display: flex; align-items: center; gap: 6px; }
+    .name-row h1 { font-size: 16px; font-weight: 700; }
+    .badge { background: #4f46e5; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+    .sub-text { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .coins-pill { background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.4); color: #fcd34d; padding: 6px 12px; border-radius: 99px; font-weight: 700; font-size: 14px; }
+    .xp-track { width: 100%; background: #1e293b; height: 8px; border-radius: 99px; overflow: hidden; }
+    .xp-fill { background: linear-gradient(90deg, #6366f1, #a855f7); height: 100%; transition: width 0.3s ease; }
+    .xp-meta { display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; margin-top: 5px; }
+    .link-btn { background: none; border: none; color: #818cf8; font-weight: 600; text-decoration: underline; font-size: 11px; cursor: pointer; }
+    main { padding: 16px; max-width: 480px; margin: 0 auto; }
+    .hidden { display: none !important; }
+    .ai-box { padding: 14px; border-radius: 16px; margin-bottom: 16px; border: 1px solid rgba(99, 102, 241, 0.35); }
+    .ai-head { display: flex; justify-content: space-between; font-size: 11px; color: #a5b4fc; margin-bottom: 8px; font-weight: 600; }
+    .ai-row { display: flex; gap: 6px; }
+    .input { flex: 1; background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 12px; padding: 10px 12px; font-size: 13px; outline: none; }
+    .btn { border: none; border-radius: 12px; padding: 10px 14px; font-weight: 600; font-size: 13px; cursor: pointer; color: #fff; }
+    .btn-primary { background: #4f46e5; }
+    .btn-mic { background: #1e293b; border: 1px solid #334155; font-size: 16px; padding: 8px 12px; }
+    .pulse-mic { background: #dc2626 !important; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.7); } 70% { box-shadow: 0 0 0 12px rgba(239,68,68,0); } 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); } }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .sec-title { font-size: 14px; font-weight: 700; }
+    .card { padding: 14px; border-radius: 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .tag { font-size: 10px; text-transform: uppercase; background: #1e293b; color: #cbd5e1; padding: 2px 7px; border-radius: 6px; display: inline-block; }
+    .card-title { font-size: 14px; font-weight: 600; margin-top: 4px; }
+    .card-meta { font-size: 12px; color: #94a3b8; margin-top: 3px; }
+    .btn-done { background: #059669; width: 40px; height: 40px; border-radius: 12px; font-size: 18px; display: flex; align-items: center; justify-content: center; border: none; color: white; font-weight: bold; }
+    .review-card { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); padding: 12px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .btn-approve { background: #f59e0b; color: #0f172a; font-weight: 700; font-size: 12px; padding: 8px 12px; border-radius: 10px; border: none; }
+    .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+    .chip { border: none; padding: 6px 12px; border-radius: 99px; font-size: 12px; white-space: nowrap; background: #1e293b; color: #cbd5e1; }
+    .chip.active { background: #4f46e5; color: #fff; font-weight: 700; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .reward-card { padding: 14px; border-radius: 16px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+    .btn-buy { width: 100%; background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.45); color: #fcd34d; font-weight: 700; font-size: 12px; padding: 8px; border-radius: 12px; margin-top: 8px; }
+    .fam-option { width: 100%; text-align: left; padding: 12px; border-radius: 14px; background: #1e293b; border: 1px solid #334155; color: #fff; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; border-top: 1px solid #1e293b; display: flex; justify-content: space-around; padding: 10px 0; z-index: 30; }
+    .nav-btn { background: none; border: none; color: #94a3b8; display: flex; flex-direction: column; align-items: center; font-size: 11px; gap: 2px; }
+    .nav-btn.active { color: #818cf8; font-weight: 700; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal { width: 100%; max-width: 360px; padding: 18px; border-radius: 18px; display: flex; flex-direction: column; gap: 10px; }
+  </style>
+</head>
+<body>
+
+  <header class="glass">
+    <div class="header-top">
+      <div class="profile-box">
+        <div class="avatar">🛡️</div>
+        <div>
+          <div class="name-row">
+            <h1 id="user-name">Герой Дома</h1>
+            <span id="level-badge" class="badge">Ур. 1</span>
+          </div>
+          <div id="family-label" class="sub-text">Формат: Семья с детьми</div>
+        </div>
+      </div>
+      <div class="coins-pill">🪙 <span id="coins-count">50</span></div>
+    </div>
+    <div class="xp-track"><div id="xp-bar" class="xp-fill" style="width: 20%"></div></div>
+    <div class="xp-meta">
+      <span>Опыт (XP): <b id="xp-current" style="color:#fff">20</b> / <span id="xp-next">100</span></span>
+      <button onclick="toggleRole()" id="role-btn" class="link-btn">Роль: Родитель 👑</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-quests">
+      <div class="glass ai-box">
+        <div class="ai-head">
+          <span>✨ ИИ-помощник задач</span>
+          <span style="color:#94a3b8; font-weight:400">Голосом или списком</span>
+        </div>
+        <div class="ai-row">
+          <input id="ai-input" class="input" type="text" placeholder="Помыть посуду, пропылесосить..." />
+          <button id="mic-btn" onclick="startVoice()" class="btn btn-mic">🎙️</button>
+          <button onclick="parseWithAI()" class="btn btn-primary">Ок</button>
+        </div>
+      </div>
+
+      <div id="review-block" class="hidden" style="margin-bottom: 16px;">
+        <div style="font-size:11px; font-weight:700; color:#fbbf24; margin-bottom:6px; text-transform:uppercase;">⏳ Ждут проверки родителя</div>
+        <div id="review-list"></div>
+      </div>
+
+      <div class="sec-head">
+        <span class="sec-title">Активные квесты (<span id="active-count">0</span>)</span>
+        <button onclick="switchTab('catalog')" class="link-btn">+ Из базы дел</button>
+      </div>
+      <div id="tasks-list"></div>
+    </section>
+
+    <section id="tab-catalog" class="hidden">
+      <div class="sec-head">
+        <span class="sec-title">База домашних дел</span>
+        <button onclick="openCustomModal()" class="btn btn-primary" style="padding:6px 12px; font-size:12px;">+ Своё дело</button>
+      </div>
+      <div id="room-filters" class="filters"></div>
+      <div id="catalog-list"></div>
+    </section>
+
+    <section id="tab-shop" class="hidden">
+      <div class="sec-head">
+        <span class="sec-title">Магазин призов</span>
+        <button onclick="addRewardPrompt()" class="btn" style="background:#d97706; padding:6px 12px; font-size:12px;">+ Награда</button>
+      </div>
+      <div id="rewards-list" class="grid-2"></div>
+    </section>
+
+    <section id="tab-family" class="hidden">
+      <div class="glass" style="padding:16px; border-radius:16px;">
+        <div class="sec-title" style="margin-bottom:4px;">Состав участников</div>
+        <div class="sub-text" style="margin-bottom:12px;">Подстраивает механику под ваш дом</div>
+        <button onclick="setFamilyType('solo', 'Один герой')" class="fam-option">
+          <div><div style="font-weight:600; font-size:14px;">🧍 Один</div><div class="sub-text">Личная прокачка и порядок</div></div>
+          <span style="color:#818cf8; font-size:12px;">Выбрать</span>
+        </button>
+        <button onclick="setFamilyType('couple', 'Пара / Соседи')" class="fam-option">
+          <div><div style="font-weight:600; font-size:14px;">👫 Пара / Соседи</div><div class="sub-text">Разделение быта без споров</div></div>
+          <span style="color:#818cf8; font-size:12px;">Выбрать</span>
+        </button>
+        <button onclick="setFamilyType('family', 'Семья с детьми')" class="fam-option">
+          <div><div style="font-weight:600; font-size:14px;">👨‍👩‍👧‍👦 Семья с детьми</div><div class="sub-text">Роли Родитель/Ребёнок</div></div>
+          <span style="color:#818cf8; font-size:12px;">Выбрать</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="glass">
+    <button onclick="switchTab('quests')" id="nav-quests" class="nav-btn active"><span style="font-size:18px;">⚔️</span><span>Квесты</span></button>
+    <button onclick="switchTab('catalog')" id="nav-catalog" class="nav-btn"><span style="font-size:18px;">📚</span><span>База дел</span></button>
+    <button onclick="switchTab('shop')" id="nav-shop" class="nav-btn"><span style="font-size:18px;">🎁</span><span>Награды</span></button>
+    <button onclick="switchTab('family')" id="nav-family" class="nav-btn"><span style="font-size:18px;">👨‍👩‍👧</span><span>Семья</span></button>
+  </nav>
+
+  <div id="custom-modal" class="hidden modal-bg">
+    <div class="glass modal">
+      <div class="sec-title">Новое домашнее дело</div>
+      <input id="c-title" class="input" type="text" placeholder="Название (напр. Полить цветы)" />
+      <select id="c-room" class="input">
+        <option value="Кухня">🍳 Кухня</option>
+        <option value="Комната">🛋️ Комната</option>
+        <option value="Ванная">🛁 Ванная</option>
+        <option value="Питомцы">🐾 Питомцы</option>
+        <option value="Общее">🏠 Общее</option>
+      </select>
+      <div class="grid-2">
+        <div><label class="sub-text">Опыт (XP)</label><input id="c-xp" class="input" type="number" value="25" style="width:100%" /></div>
+        <div><label class="sub-text">Монеты 🪙</label><input id="c-coins" class="input" type="number" value="15" style="width:100%" /></div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <button onclick="closeCustomModal()" class="btn" style="flex:1; background:#334155;">Отмена</button>
+        <button onclick="saveCustomTask()" class="btn btn-primary" style="flex:1;">Добавить</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Сообщаем ВКонтакте о готовности приложения через нативный postMessage
+  try {
+    window.parent.postMessage({ type: 'vk-connect', handler: 'VKWebAppInit', params: {} }, '*');
+  } catch (e) {}
+
+  const CATALOG_DB = [
+    { title: 'Помыть посуду', room: 'Кухня', xp: 25, coins: 15, keys: ['посуд', 'тарелк', 'раковин'] },
+    { title: 'Загрузить / разобрать посудомойку', room: 'Кухня', xp: 20, coins: 10, keys: ['посудомойк'] },
+    { title: 'Протереть стол и столешницу', room: 'Кухня', xp: 15, coins: 8, keys: ['стол', 'столешниц'] },
+    { title: 'Помыть плиту / варочную панель', room: 'Кухня', xp: 35, coins: 20, keys: ['плит', 'варочн', 'духовк'] },
+    { title: 'Вынести мусор', room: 'Кухня', xp: 20, coins: 12, keys: ['мусор', 'ведро', 'пакет'] },
+    { title: 'Разобрать продукты из магазина', room: 'Кухня', xp: 20, coins: 10, keys: ['продукт', 'холодильник', 'покупк'] },
+    { title: 'Приготовить ужин / обед', room: 'Кухня', xp: 50, coins: 30, keys: ['ужин', 'обед', 'завтрак', 'приготовить', 'еду'] },
+    { title: 'Пропылесосить комнаты', room: 'Комната', xp: 35, coins: 20, keys: ['пылесос', 'пропылесос'] },
+    { title: 'Помыть полы', room: 'Комната', xp: 45, coins: 25, keys: ['полы', 'пол', 'швабр'] },
+    { title: 'Вытереть пыль с полок', room: 'Комната', xp: 20, coins: 12, keys: ['пыль', 'полк'] },
+    { title: 'Заправить кровать', room: 'Комната', xp: 10, coins: 5, keys: ['кровать', 'постел'] },
+    { title: 'Сменить постельное бельё', room: 'Комната', xp: 30, coins: 18, keys: ['белье', 'бельё', 'простын'] },
+    { title: 'Разобрать вещи на стуле / в шкафу', room: 'Комната', xp: 25, coins: 15, keys: ['вещи', 'шкаф', 'одежд', 'игрушк'] },
+    { title: 'Полить домашние растения', room: 'Комната', xp: 15, coins: 8, keys: ['цветы', 'растен', 'полить'] },
+    { title: 'Помыть раковину и зеркало', room: 'Ванная', xp: 20, coins: 12, keys: ['зеркал', 'умывальник'] },
+    { title: 'Почистить ванну / душевую', room: 'Ванная', xp: 40, coins: 25, keys: ['ванн', 'душ'] },
+    { title: 'Помыть унитаз', room: 'Ванная', xp: 35, coins: 20, keys: ['унитаз', 'туалет', 'санузел'] },
+    { title: 'Закинуть стирку и развесить бельё', room: 'Ванная', xp: 30, coins: 18, keys: ['стирк', 'постирать', 'развесить'] },
+    { title: 'Погладить одежду', room: 'Ванная', xp: 35, coins: 20, keys: ['погладить', 'утюг', 'глажк'] },
+    { title: 'Погулять с собакой', room: 'Питомцы', xp: 35, coins: 20, keys: ['собак', 'погулять', 'выгул'] },
+    { title: 'Убрать кошачий лоток', room: 'Питомцы', xp: 25, coins: 15, keys: ['лоток', 'кот', 'кошк'] },
+    { title: 'Покормить питомца и сменить воду', room: 'Питомцы', xp: 15, coins: 8, keys: ['покормить', 'корм', 'питом'] },
+    { title: 'Протереть обувь в прихожей', room: 'Общее', xp: 20, coins: 10, keys: ['обувь', 'ботинк', 'прихож'] },
+    { title: 'Помыть окна', room: 'Общее', xp: 60, coins: 40, keys: ['окна', 'окно', 'стекл'] }
+  ];
+
+  let state = JSON.parse(localStorage.getItem('domquest_v2')) || {
+    xp: 20, coins: 50, level: 1, role: 'parent', familyType: 'family', familyLabel: 'Семья с детьми',
+    tasks: [
+      { id: 1, title: 'Вынести мусор', room: 'Кухня', xp: 20, coins: 12, status: 'active' },
+      { id: 2, title: 'Заправить кровать', room: 'Комната', xp: 10, coins: 5, status: 'active' }
+    ],
+    rewards: [
+      { id: 1, title: '30 мин игр / видео', cost: 40, icon: '🎮' },
+      { id: 2, title: 'Выбор фильма на вечер', cost: 60, icon: '🎬' },
+      { id: 3, title: 'Вкусняшка / Десерт', cost: 50, icon: '🍰' },
+      { id: 4, title: 'Освобождение от посуды', cost: 80, icon: '🛡️' }
+    ]
+  };
+
+  let currentRoomFilter = 'Все';
+
+  function saveState() {
+    localStorage.setItem('domquest_v2', JSON.stringify(state));
+    renderAll();
+  }
+
+  function switchTab(tab) {
+    ['quests', 'catalog', 'shop', 'family'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+    });
+  }
+
+  function toggleRole() {
+    state.role = state.role === 'parent' ? 'child' : 'parent';
+    saveState();
+  }
+
+  function setFamilyType(type, label) {
+    state.familyType = type;
+    state.familyLabel = label;
+    if (type !== 'family') state.role = 'parent';
+    saveState();
+    switchTab('quests');
+  }
+
+  function startVoice() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert('Голосовой ввод работает в Chrome/Яндекс Браузере. Введите список вручную.');
+      return;
+    }
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'ru-RU';
+    const micBtn = document.getElementById('mic-btn');
+    micBtn.classList.add('pulse-mic');
+    recognition.onresult = (e) => {
+      document.getElementById('ai-input').value = e.results[0][0].transcript;
+      parseWithAI();
+    };
+    recognition.onend = () => micBtn.classList.remove('pulse-mic');
+    recognition.start();
+  }
+
+  function parseWithAI() {
+    const input = document.getElementById('ai-input');
+    const raw = input.value.trim();
+    if (!raw) return;
+    const parts = raw.split(/,| и | а также | потом | затем /i).map(s => s.trim()).filter(s => s.length > 2);
+    parts.forEach(part => {
+      const lower = part.toLowerCase();
+      const matched = CATALOG_DB.find(item => item.keys.some(k => lower.includes(k)));
+      const cleanTitle = part.charAt(0).toUpperCase() + part.slice(1);
+      state.tasks.unshift({
+        id: Date.now() + Math.random(),
+        title: matched ? matched.title : cleanTitle,
+        room: matched ? matched.room : 'Общее',
+        xp: matched ? matched.xp : 25,
+        coins: matched ? matched.coins : 15,
+        status: 'active'
+      });
+    });
+    input.value = '';
+    saveState();
+  }
+
+  function completeTask(id) {
+    const task = state.tasks.find(t => t.id === id);
+    if (!task) return;
+    if (state.familyType === 'family' && state.role === 'child') {
+      task.status = 'pending';
+    } else {
+      grantReward(task);
+      state.tasks = state.tasks.filter(t => t.id !== id);
+    }
+    saveState();
+  }
+
+  function approveTask(id) {
+    const task = state.tasks.find(t => t.id === id);
+    if (!task) return;
+    grantReward(task);
+    state.tasks = state.tasks.filter(t => t.id !== id);
+    saveState();
+  }
+
+  function grantReward(task) {
+    state.xp += task.xp;
+    state.coins += task.coins;
+    const nextXp = state.level * 100;
+    if (state.xp >= nextXp) {
+      state.xp -= nextXp;
+      state.level += 1;
+    }
+  }
+
+  function addFromCatalog(idx) {
+    const item = CATALOG_DB[idx];
+    state.tasks.unshift({ id: Date.now() + Math.random(), title: item.title, room: item.room, xp: item.xp, coins: item.coins, status: 'active' });
+    saveState();
+    switchTab('quests');
+  }
+
+  function buyReward(id) {
+    const r = state.rewards.find(x => x.id === id);
+    if (!r) return;
+    if (state.coins < r.cost) { alert('Не хватает монет! Выполните ещё квесты.'); return; }
+    state.coins -= r.cost;
+    alert('Награда получена: ' + r.title + '!');
+    saveState();
+  }
+
+  function addRewardPrompt() {
+    const title = prompt('Название приза (например: Поход в кино):');
+    if (!title) return;
+    const cost = parseInt(prompt('Цена в монетах:', '100')) || 50;
+    state.rewards.push({ id: Date.now(), title, cost, icon: '🏆' });
+    saveState();
+  }
+
+  function openCustomModal() { document.getElementById('custom-modal').classList.remove('hidden'); }
+  function closeCustomModal() { document.getElementById('custom-modal').classList.add('hidden'); }
+  function saveCustomTask() {
+    const title = document.getElementById('c-title').value.trim();
+    if (!title) return;
+    state.tasks.unshift({
+      id: Date.now(), title,
+      room: document.getElementById('c-room').value,
+      xp: parseInt(document.getElementById('c-xp').value) || 20,
+      coins: parseInt(document.getElementById('c-coins').value) || 10,
+      status: 'active'
+    });
+    document.getElementById('c-title').value = '';
+    closeCustomModal();
+    saveState();
+    switchTab('quests');
+  }
+
+  function renderAll() {
+    const nextXp = state.level * 100;
+    document.getElementById('level-badge').innerText = 'Ур. ' + state.level;
+    document.getElementById('coins-count').innerText = state.coins;
+    document.getElementById('xp-current').innerText = state.xp;
+    document.getElementById('xp-next').innerText = nextXp;
+    document.getElementById('xp-bar').style.width = Math.min(100, (state.xp / nextXp) * 100) + '%';
+    document.getElementById('family-label').innerText = 'Формат: ' + state.familyLabel;
+
+    const roleBtn = document.getElementById('role-btn');
+    if (state.familyType === 'family') {
+      roleBtn.classList.remove('hidden');
+      roleBtn.innerText = state.role === 'parent' ? 'Роль: Родитель 👑' : 'Роль: Ребёнок 🧒';
+    } else {
+      roleBtn.classList.add('hidden');
+    }
+
+    const active = state.tasks.filter(t => t.status === 'active');
+    const pending = state.tasks.filter(t => t.status === 'pending');
+    document.getElementById('active-count').innerText = active.length;
+
+    document.getElementById('tasks-list').innerHTML = active.length ? active.map(t => `<div class="glass card"><div><span class="tag">${t.room}</span><div class="card-title">${t.title}</div><div class="card-meta">+${t.xp} XP • <span style="color:#fbbf24">+${t.coins} 🪙</span></div></div><button onclick="completeTask(${t.id})" class="btn-done">✓</button></div>`).join('') : '<div style="text-align:center; color:#64748b; font-size:13px; padding:24px 0;">Все дела сделаны! Добавьте новые голосом или из базы.</div>';
+
+    const reviewBlock = document.getElementById('review-block');
+    if (state.role === 'parent' && pending.length > 0) {
+      reviewBlock.classList.remove('hidden');
+      document.getElementById('review-list').innerHTML = pending.map(t => `<div class="review-card"><div><div style="font-weight:600; font-size:13px; color:#fde68a;">${t.title}</div><div style="font-size:11px; color:#fbbf24;">Ребёнок выполнил • +${t.coins} 🪙</div></div><button onclick="approveTask(${t.id})" class="btn-approve">Принять ✓</button></div>`).join('');
+    } else {
+      reviewBlock.classList.add('hidden');
+    }
+
+    const rooms = ['Все', 'Кухня', 'Комната', 'Ванная', 'Питомцы', 'Общее'];
+    document.getElementById('room-filters').innerHTML = rooms.map(r => `<button onclick="currentRoomFilter='${r}'; renderAll();" class="chip ${currentRoomFilter === r ? 'active' : ''}">${r}</button>`).join('');
+
+    document.getElementById('catalog-list').innerHTML = CATALOG_DB
+      .map((item, idx) => ({ ...item, idx }))
+      .filter(item => currentRoomFilter === 'Все' || item.room === currentRoomFilter)
+      .map(item => `<div class="glass card" style="padding:12px;"><div><div class="card-title" style="margin:0">${item.title}</div><div class="card-meta">${item.room} • +${item.xp} XP • <span style="color:#fbbf24">+${item.coins} 🪙</span></div></div><button onclick="addFromCatalog(${item.idx})" class="btn" style="background:rgba(99,102,241,0.25); border:1px solid rgba(99,102,241,0.45); color:#a5b4fc; font-size:12px; padding:6px 10px;">+ Взять</button></div>`).join('');
+
+    document.getElementById('rewards-list').innerHTML = state.rewards.map(r => `<div class="glass reward-card"><div><div style="font-size:28px; margin-bottom:4px;">${r.icon}</div><div style="font-weight:600; font-size:12px; line-height:1.3;">${r.title}</div></div><button onclick="buyReward(${r.id})" class="btn-buy">Купить за ${r.cost} 🪙</button></div>`).join('');
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
