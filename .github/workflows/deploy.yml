@@ -26,4 +26,4 @@ jobs:
       - name: Deploy to VK Mini Apps Hosting
         env:
           VK_MINI_APPS_DEPLOY_TOKEN: ${{ secrets.VK_TOKEN }}
-        run: npx @vkontakte/vk-miniapps-deploy --access-token=$VK_MINI_APPS_DEPLOY_TOKEN
+        run: npx --yes @vkontakte/vk-miniapps-deploy --access-token=$VK_MINI_APPS_DEPLOY_TOKEN --noprompt
